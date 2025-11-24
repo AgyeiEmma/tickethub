@@ -3,12 +3,12 @@ import { Calendar, MapPin, Ticket, ArrowLeft, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { mockEvents } from '@/data/mockData';
+import { getEvents } from '@/data/mockData';
 
 export default function EventDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const event = mockEvents.find(e => e.id === id);
+  const event = getEvents().find(e => e.id === id);
 
   if (!event) {
     return (

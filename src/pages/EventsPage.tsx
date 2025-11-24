@@ -5,12 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { mockEvents } from '@/data/mockData';
+import { getEvents } from '@/data/mockData';
 
 export default function EventsPage() {
   const [searchTerm, setSearchTerm] = useState('');
 
-  const filteredEvents = mockEvents.filter(event =>
+  const filteredEvents = getEvents().filter(event =>
     event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     event.venue.toLowerCase().includes(searchTerm.toLowerCase())
   );

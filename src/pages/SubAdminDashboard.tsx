@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Ticket, LogOut, Plus, DollarSign, TrendingUp, QrCode, Edit } from 'lucide-react';
+import { Ticket, LogOut, Plus, DollarSign, TrendingUp, QrCode, Edit, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -9,15 +9,31 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useAuth } from '@/contexts/AuthContext';
-import { mockEvents } from '@/data/mockData';
+import { getEvents, addEvent, updateEvent, deleteEvent } from '@/data/mockData';
 import { useToast } from '@/components/ui/use-toast';
+import { Event } from '@/types';
 
 export default function SubAdminDashboard() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { isAuthenticated, role, logout, userId } = useAuth();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const [events, setEvents] = useState(getEvents());
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    venue: '',
+    date: '',
+    time: '',
+    price: '',
+    totalTickets: '',
+    image: '',
+  });
 
   useEffect(() => {
     if (!isAuthenticated || role !== 'subadmin') {
@@ -31,20 +47,117 @@ export default function SubAdminDashboard() {
   };
 
   // Filter events for this sub admin
-  const myEvents = mockEvents.filter(event => event.subAdminId === userId);
+  const myEvents = events.filter(event => event.subAdminId === userId);
   
   // Calculate analytics
   const totalTicketsSold = myEvents.reduce((sum, event) => sum + event.soldTickets, 0);
   const totalRevenue = myEvents.reduce((sum, event) => sum + (event.soldTickets * event.price), 0);
   const potentialRevenue = myEvents.reduce((sum, event) => sum + (event.totalTickets * event.price), 0);
 
+  const resetForm = () => {
+    setFormData({
+      title: '',
+      description: '',
+      venue: '',
+      date: '',
+      time: '',
+      price: '',
+      totalTickets: '',
+      image: '',
+    });
+  };
+
   const handleCreateEvent = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    const newEvent: Event = {
+      id: `event-${Date.now()}`,
+      title: formData.title,
+      description: formData.description,
+      venue: formData.venue,
+      date: formData.date,
+      time: formData.time,
+      price: parseFloat(formData.price),
+      totalTickets: parseInt(formData.totalTickets),
+      soldTickets: 0,
+      image: formData.image,
+      subAdminId: userId || '',
+      createdAt: new Date().toISOString(),
+    };
+
+    addEvent(newEvent);
+    setEvents(getEvents());
+    
     toast({
       title: 'Event Created',
       description: 'Your event has been created successfully',
     });
+    
+    resetForm();
     setIsCreateDialogOpen(false);
+  };
+
+  const handleEditClick = (event: Event) => {
+    setSelectedEvent(event);
+    setFormData({
+      title: event.title,
+      description: event.description,
+      venue: event.venue,
+      date: event.date,
+      time: event.time,
+      price: event.price.toString(),
+      totalTickets: event.totalTickets.toString(),
+      image: event.image,
+    });
+    setIsEditDialogOpen(true);
+  };
+
+  const handleUpdateEvent = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!selectedEvent) return;
+
+    updateEvent(selectedEvent.id, {
+      title: formData.title,
+      description: formData.description,
+      venue: formData.venue,
+      date: formData.date,
+      time: formData.time,
+      price: parseFloat(formData.price),
+      totalTickets: parseInt(formData.totalTickets),
+      image: formData.image,
+    });
+
+    setEvents(getEvents());
+    
+    toast({
+      title: 'Event Updated',
+      description: 'Your event has been updated successfully',
+    });
+    
+    resetForm();
+    setSelectedEvent(null);
+    setIsEditDialogOpen(false);
+  };
+
+  const handleDeleteClick = (event: Event) => {
+    setSelectedEvent(event);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (!selectedEvent) return;
+
+    deleteEvent(selectedEvent.id);
+    setEvents(getEvents());
+    
+    toast({
+      title: 'Event Deleted',
+      description: 'The event has been deleted successfully',
+    });
+    
+    setSelectedEvent(null);
+    setIsDeleteDialogOpen(false);
   };
 
   const handleGenerateQR = (eventId: string) => {
@@ -99,44 +212,95 @@ export default function SubAdminDashboard() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="title">Event Title</Label>
-                    <Input id="title" placeholder="Summer Music Festival" required />
+                    <Input 
+                      id="title" 
+                      placeholder="Summer Music Festival" 
+                      value={formData.title}
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      required 
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="venue">Venue</Label>
-                    <Input id="venue" placeholder="Central Park Arena" required />
+                    <Input 
+                      id="venue" 
+                      placeholder="Central Park Arena" 
+                      value={formData.venue}
+                      onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
+                      required 
+                    />
                   </div>
                 </div>
                 
                 <div className="space-y-2">
                   <Label htmlFor="description">Description</Label>
-                  <Textarea id="description" placeholder="Event description..." required />
+                  <Textarea 
+                    id="description" 
+                    placeholder="Event description..." 
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    required 
+                  />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="date">Date</Label>
-                    <Input id="date" type="date" required />
+                    <Input 
+                      id="date" 
+                      type="date" 
+                      value={formData.date}
+                      onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                      required 
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="time">Time</Label>
-                    <Input id="time" type="time" required />
+                    <Input 
+                      id="time" 
+                      type="time" 
+                      value={formData.time}
+                      onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                      required 
+                    />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="price">Ticket Price ($)</Label>
-                    <Input id="price" type="number" placeholder="75" required />
+                    <Input 
+                      id="price" 
+                      type="number" 
+                      placeholder="75" 
+                      value={formData.price}
+                      onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                      required 
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="tickets">Total Tickets</Label>
-                    <Input id="tickets" type="number" placeholder="500" required />
+                    <Input 
+                      id="tickets" 
+                      type="number" 
+                      placeholder="500" 
+                      value={formData.totalTickets}
+                      onChange={(e) => setFormData({ ...formData, totalTickets: e.target.value })}
+                      required 
+                    />
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="image">Image URL</Label>
-                  <Input id="image" type="url" placeholder="https://..." required />
+                  <Input 
+                    id="image" 
+                    type="url" 
+                    placeholder="https://images.unsplash.com/..." 
+                    value={formData.image}
+                    onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                    required 
+                  />
                 </div>
 
                 <Button type="submit" className="w-full text-sm sm:text-base">Create Event</Button>
@@ -144,6 +308,130 @@ export default function SubAdminDashboard() {
             </DialogContent>
           </Dialog>
         </div>
+
+        {/* Edit Event Dialog */}
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+          <DialogContent className="max-w-2xl bg-white max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Edit Event</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleUpdateEvent} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-title">Event Title</Label>
+                  <Input 
+                    id="edit-title" 
+                    placeholder="Summer Music Festival" 
+                    value={formData.title}
+                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                    required 
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-venue">Venue</Label>
+                  <Input 
+                    id="edit-venue" 
+                    placeholder="Central Park Arena" 
+                    value={formData.venue}
+                    onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
+                    required 
+                  />
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="edit-description">Description</Label>
+                <Textarea 
+                  id="edit-description" 
+                  placeholder="Event description..." 
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  required 
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-date">Date</Label>
+                  <Input 
+                    id="edit-date" 
+                    type="date" 
+                    value={formData.date}
+                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                    required 
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-time">Time</Label>
+                  <Input 
+                    id="edit-time" 
+                    type="time" 
+                    value={formData.time}
+                    onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                    required 
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-price">Ticket Price ($)</Label>
+                  <Input 
+                    id="edit-price" 
+                    type="number" 
+                    placeholder="75" 
+                    value={formData.price}
+                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                    required 
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-tickets">Total Tickets</Label>
+                  <Input 
+                    id="edit-tickets" 
+                    type="number" 
+                    placeholder="500" 
+                    value={formData.totalTickets}
+                    onChange={(e) => setFormData({ ...formData, totalTickets: e.target.value })}
+                    required 
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="edit-image">Image URL</Label>
+                <Input 
+                  id="edit-image" 
+                  type="url" 
+                  placeholder="https://images.unsplash.com/..." 
+                  value={formData.image}
+                  onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                  required 
+                />
+              </div>
+
+              <Button type="submit" className="w-full text-sm sm:text-base">Update Event</Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete Confirmation Dialog */}
+        <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+          <AlertDialogContent className="bg-white">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This will permanently delete "{selectedEvent?.title}". This action cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDeleteConfirm} className="bg-red-600 hover:bg-red-700">
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -261,7 +549,12 @@ export default function SubAdminDashboard() {
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-wrap gap-2">
-                            <Button variant="outline" size="sm" className="text-xs px-2">
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="text-xs px-2"
+                              onClick={() => handleEditClick(event)}
+                            >
                               <Edit className="h-3 w-3 mr-1" />
                               <span className="hidden sm:inline">Edit</span>
                             </Button>
@@ -273,6 +566,15 @@ export default function SubAdminDashboard() {
                             >
                               <QrCode className="h-3 w-3 mr-1" />
                               <span className="hidden sm:inline">QR</span>
+                            </Button>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => handleDeleteClick(event)}
+                              className="text-xs px-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                            >
+                              <Trash2 className="h-3 w-3 mr-1" />
+                              <span className="hidden sm:inline">Delete</span>
                             </Button>
                           </div>
                         </TableCell>

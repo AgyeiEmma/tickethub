@@ -3,10 +3,10 @@ import { Calendar, MapPin, Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { mockEvents } from '@/data/mockData';
+import { getEvents } from '@/data/mockData';
 
 function Home() {
-  const featuredEvents = mockEvents.slice(0, 3);
+  const featuredEvents = getEvents().slice(0, 3);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">

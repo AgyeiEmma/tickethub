@@ -6,13 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/use-toast';
-import { mockEvents } from '@/data/mockData';
+import { getEvents } from '@/data/mockData';
 
 export default function CheckoutPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const event = mockEvents.find(e => e.id === id);
+  const event = getEvents().find(e => e.id === id);
 
   const [formData, setFormData] = useState({
     name: '',

@@ -120,7 +120,18 @@ export default function LoginPage({ role }: LoginPageProps) {
               </Button>
             </form>
 
-            <div className="mt-6 text-center">
+            {!isSuperAdmin && (
+              <div className="mt-6 text-center">
+                <p className="text-sm text-slate-600">
+                  Don't have an account?{' '}
+                  <Link to="/signup" className="text-blue-600 hover:underline font-medium">
+                    Sign up
+                  </Link>
+                </p>
+              </div>
+            )}
+
+            <div className="mt-4 text-center">
               <Link to="/" className="text-sm text-blue-600 hover:underline">
                 Back to Home
               </Link>
@@ -131,7 +142,7 @@ export default function LoginPage({ role }: LoginPageProps) {
               <p className="text-xs text-blue-800">
                 {isSuperAdmin 
                   ? 'Email: admin@ticketapp.com | Password: admin123'
-                  : 'Email: subadmin@ticketapp.com | Password: sub123'}
+                  : 'Create an account or use existing credentials'}
               </p>
             </div>
           </CardContent>

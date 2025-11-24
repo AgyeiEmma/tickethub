@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext';
-import { mockEvents, mockSubAdmins } from '@/data/mockData';
+import { getEvents, mockSubAdmins } from '@/data/mockData';
 
 export default function SuperAdminDashboard() {
   const navigate = useNavigate();
@@ -24,10 +24,10 @@ export default function SuperAdminDashboard() {
   };
 
   // Calculate analytics
-  const totalEvents = mockEvents.length;
-  const totalTicketsSold = mockEvents.reduce((sum, event) => sum + event.soldTickets, 0);
-  const totalRevenue = mockEvents.reduce((sum, event) => sum + (event.soldTickets * event.price), 0);
-  const potentialRevenue = mockEvents.reduce((sum, event) => sum + (event.totalTickets * event.price), 0);
+  const totalEvents = getEvents().length;
+  const totalTicketsSold = getEvents().reduce((sum, event) => sum + event.soldTickets, 0);
+  const totalRevenue = getEvents().reduce((sum, event) => sum + (event.soldTickets * event.price), 0);
+  const potentialRevenue = getEvents().reduce((sum, event) => sum + (event.totalTickets * event.price), 0);
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -128,7 +128,7 @@ export default function SuperAdminDashboard() {
               </TableHeader>
               <TableBody>
                 {mockSubAdmins.map((admin) => {
-                  const adminEvents = mockEvents.filter(e => e.subAdminId === admin.id);
+                  const adminEvents = getEvents().filter(e => e.subAdminId === admin.id);
                   return (
                     <TableRow key={admin.id}>
                       <TableCell className="font-medium">{admin.name}</TableCell>
@@ -166,7 +166,7 @@ export default function SuperAdminDashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {mockEvents.map((event) => {
+                {getEvents().map((event) => {
                   const revenue = event.soldTickets * event.price;
                   const soldPercentage = (event.soldTickets / event.totalTickets) * 100;
                   const isSoldOut = event.soldTickets === event.totalTickets;

@@ -1,8 +1,10 @@
 import { createContext, useContext, useState, ReactNode } from 'react';
 import { AuthState, UserRole } from '@/types';
+import { getSubAdminByEmail, addSubAdmin } from '@/data/mockData';
 
 interface AuthContextType extends AuthState {
   login: (email: string, password: string, role: UserRole) => boolean;
+  signup: (name: string, email: string, password: string) => boolean;
   logout: () => void;
 }
 
@@ -28,17 +30,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return true;
     }
     
-    if (role === 'subadmin' && email === 'subadmin@ticketapp.com' && password === 'sub123') {
-      setAuthState({
-        isAuthenticated: true,
-        role: 'subadmin',
-        userId: 'sub-1',
-        email,
-      });
-      return true;
+    if (role === 'subadmin') {
+      const subAdmin = getSubAdminByEmail(email);
+      if (subAdmin && subAdmin.password === password) {
+        setAuthState({
+          isAuthenticated: true,
+          role: 'subadmin',
+          userId: subAdmin.id,
+          email,
+        });
+        return true;
+      }
     }
     
     return false;
+  };
+
+  const signup = (name: string, email: string, password: string): boolean => {
+    // Check if email already exists
+    const existingAdmin = getSubAdminByEmail(email);
+    if (existingAdmin) {
+      return false;
+    }
+
+    // Create new sub admin
+    const newSubAdmin = {
+      id: `sub-${Date.now()}`,
+      name,
+      email,
+      password,
+      createdAt: new Date().toISOString(),
+    };
+
+    addSubAdmin(newSubAdmin);
+
+    // Auto login after signup
+    setAuthState({
+      isAuthenticated: true,
+      role: 'subadmin',
+      userId: newSubAdmin.id,
+      email,
+    });
+
+    return true;
   };
 
   const logout = () => {
@@ -51,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ ...authState, login, logout }}>
+    <AuthContext.Provider value={{ ...authState, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   );

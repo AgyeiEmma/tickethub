@@ -1,6 +1,7 @@
 import { Event, Ticket, SubAdmin } from '@/types';
 
-export const mockEvents: Event[] = [
+// In-memory storage for events (in production, this would be a database)
+let eventsStore: Event[] = [
   {
     id: '1',
     title: 'Summer Music Festival 2024',
@@ -59,9 +60,37 @@ export const mockEvents: Event[] = [
   },
 ];
 
+// Export getter and setter functions
+export const mockEvents = eventsStore;
+
+export const getEvents = () => eventsStore;
+
+export const addEvent = (event: Event) => {
+  eventsStore.push(event);
+  return event;
+};
+
+export const updateEvent = (id: string, updatedEvent: Partial<Event>) => {
+  const index = eventsStore.findIndex(e => e.id === id);
+  if (index !== -1) {
+    eventsStore[index] = { ...eventsStore[index], ...updatedEvent };
+    return eventsStore[index];
+  }
+  return null;
+};
+
+export const deleteEvent = (id: string) => {
+  const index = eventsStore.findIndex(e => e.id === id);
+  if (index !== -1) {
+    eventsStore.splice(index, 1);
+    return true;
+  }
+  return false;
+};
+
 export const mockTickets: Ticket[] = [];
 
-export const mockSubAdmins: SubAdmin[] = [
+let subAdminsStore: SubAdmin[] = [
   {
     id: 'sub-1',
     name: 'John Smith',
@@ -70,3 +99,14 @@ export const mockSubAdmins: SubAdmin[] = [
     createdAt: '2024-01-01',
   },
 ];
+
+export const mockSubAdmins = subAdminsStore;
+
+export const addSubAdmin = (subAdmin: SubAdmin) => {
+  subAdminsStore.push(subAdmin);
+  return subAdmin;
+};
+
+export const getSubAdminByEmail = (email: string) => {
+  return subAdminsStore.find(admin => admin.email === email);
+};

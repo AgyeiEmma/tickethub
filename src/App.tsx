@@ -7,6 +7,7 @@ import EventsPage from '@/pages/EventsPage';
 import EventDetailPage from '@/pages/EventDetailPage';
 import CheckoutPage from '@/pages/CheckoutPage';
 import LoginPage from '@/pages/LoginPage';
+import SignupPage from '@/pages/SignupPage';
 import SuperAdminDashboard from '@/pages/SuperAdminDashboard';
 import SubAdminDashboard from '@/pages/SubAdminDashboard';
 
@@ -22,6 +23,7 @@ function App() {
             <Route path="/checkout/:id" element={<CheckoutPage />} />
             <Route path="/login/superadmin" element={<LoginPage role="superadmin" />} />
             <Route path="/login/subadmin" element={<LoginPage role="subadmin" />} />
+            <Route path="/signup" element={<SignupPage />} />
             <Route path="/admin/super" element={<SuperAdminDashboard />} />
             <Route path="/admin/sub" element={<SubAdminDashboard />} />
           </Routes>
