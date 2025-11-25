@@ -1,4 +1,4 @@
-import { Event, Ticket, SubAdmin } from '@/types';
+import { Event, Ticket, SubAdmin, User } from '@/types';
 
 // In-memory storage for events (in production, this would be a database)
 let eventsStore: Event[] = [
@@ -88,8 +88,52 @@ export const deleteEvent = (id: string) => {
   return false;
 };
 
-export const mockTickets: Ticket[] = [];
+// Tickets storage
+let ticketsStore: Ticket[] = [];
 
+export const mockTickets = ticketsStore;
+
+export const getTickets = () => ticketsStore;
+
+export const addTicket = (ticket: Ticket) => {
+  ticketsStore.push(ticket);
+  return ticket;
+};
+
+export const getTicketsByUserId = (userId: string) => {
+  return ticketsStore.filter(ticket => ticket.userId === userId);
+};
+
+export const getTicketsByEventId = (eventId: string) => {
+  return ticketsStore.filter(ticket => ticket.eventId === eventId);
+};
+
+// Users storage
+let usersStore: User[] = [];
+
+export const mockUsers = usersStore;
+
+export const getUsers = () => usersStore;
+
+export const addUser = (user: User) => {
+  usersStore.push(user);
+  return user;
+};
+
+export const getUserByEmail = (email: string) => {
+  return usersStore.find(user => user.email === email);
+};
+
+export const updateUser = (id: string, updatedUser: Partial<User>) => {
+  const index = usersStore.findIndex(u => u.id === id);
+  if (index !== -1) {
+    usersStore[index] = { ...usersStore[index], ...updatedUser };
+    return usersStore[index];
+  }
+  return null;
+};
+
+// Sub Admins storage
 let subAdminsStore: SubAdmin[] = [
   {
     id: 'sub-1',

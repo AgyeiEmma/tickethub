@@ -1,10 +1,11 @@
 import { createContext, useContext, useState, ReactNode } from 'react';
 import { AuthState, UserRole } from '@/types';
-import { getSubAdminByEmail, addSubAdmin } from '@/data/mockData';
+import { getSubAdminByEmail, addSubAdmin, getUserByEmail, addUser } from '@/data/mockData';
 
 interface AuthContextType extends AuthState {
   login: (email: string, password: string, role: UserRole) => boolean;
-  signup: (name: string, email: string, password: string) => boolean;
+  signup: (name: string, email: string, password: string, phone?: string) => boolean;
+  signupUser: (name: string, email: string, phone: string, password: string) => boolean;
   logout: () => void;
 }
 
@@ -37,6 +38,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           isAuthenticated: true,
           role: 'subadmin',
           userId: subAdmin.id,
+          email,
+        });
+        return true;
+      }
+    }
+
+    if (role === 'user') {
+      const user = getUserByEmail(email);
+      if (user && user.password === password) {
+        setAuthState({
+          isAuthenticated: true,
+          role: 'user',
+          userId: user.id,
           email,
         });
         return true;
@@ -75,6 +89,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return true;
   };
 
+  const signupUser = (name: string, email: string, phone: string, password: string): boolean => {
+    // Check if email already exists
+    const existingUser = getUserByEmail(email);
+    if (existingUser) {
+      return false;
+    }
+
+    // Create new user
+    const newUser = {
+      id: `user-${Date.now()}`,
+      name,
+      email,
+      phone,
+      password,
+      createdAt: new Date().toISOString(),
+      totalTicketsPurchased: 0,
+      totalSpent: 0,
+    };
+
+    addUser(newUser);
+
+    // Auto login after signup
+    setAuthState({
+      isAuthenticated: true,
+      role: 'user',
+      userId: newUser.id,
+      email,
+    });
+
+    return true;
+  };
+
   const logout = () => {
     setAuthState({
       isAuthenticated: false,
@@ -85,7 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ ...authState, login, signup, logout }}>
+    <AuthContext.Provider value={{ ...authState, login, signup, signupUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

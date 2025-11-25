@@ -16,12 +16,25 @@ export interface Event {
 export interface Ticket {
   id: string;
   eventId: string;
+  userId: string;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
   qrCode: string;
   purchaseDate: string;
   isUsed: boolean;
+  quantity: number;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  createdAt: string;
+  totalTicketsPurchased: number;
+  totalSpent: number;
 }
 
 export interface SubAdmin {
@@ -38,7 +51,7 @@ export interface SuperAdmin {
   password: string;
 }
 
-export type UserRole = 'guest' | 'subadmin' | 'superadmin';
+export type UserRole = 'guest' | 'user' | 'subadmin' | 'superadmin';
 
 export interface AuthState {
   isAuthenticated: boolean;

@@ -8,6 +8,8 @@ import EventDetailPage from '@/pages/EventDetailPage';
 import CheckoutPage from '@/pages/CheckoutPage';
 import LoginPage from '@/pages/LoginPage';
 import SignupPage from '@/pages/SignupPage';
+import UserAuthPage from '@/pages/UserAuthPage';
+import UserDashboard from '@/pages/UserDashboard';
 import SuperAdminDashboard from '@/pages/SuperAdminDashboard';
 import SubAdminDashboard from '@/pages/SubAdminDashboard';
 
@@ -21,6 +23,8 @@ function App() {
             <Route path="/events" element={<EventsPage />} />
             <Route path="/events/:id" element={<EventDetailPage />} />
             <Route path="/checkout/:id" element={<CheckoutPage />} />
+            <Route path="/user/auth" element={<UserAuthPage />} />
+            <Route path="/user/dashboard" element={<UserDashboard />} />
             <Route path="/login/superadmin" element={<LoginPage role="superadmin" />} />
             <Route path="/login/subadmin" element={<LoginPage role="subadmin" />} />
             <Route path="/signup" element={<SignupPage />} />

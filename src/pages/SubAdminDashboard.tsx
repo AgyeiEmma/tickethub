@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Ticket, LogOut, Plus, DollarSign, TrendingUp, QrCode, Edit, Trash2 } from 'lucide-react';
+import { Ticket, LogOut, Plus, DollarSign, TrendingUp, QrCode, Edit, Trash2, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useAuth } from '@/contexts/AuthContext';
-import { getEvents, addEvent, updateEvent, deleteEvent } from '@/data/mockData';
+import { getEvents, addEvent, updateEvent, deleteEvent, getTickets, getUsers } from '@/data/mockData';
 import { useToast } from '@/components/ui/use-toast';
 import { Event } from '@/types';
 

@@ -21,11 +21,14 @@ function Home() {
             <Link to="/events">
               <Button variant="ghost" className="text-xs sm:text-sm px-2 sm:px-4">All Events</Button>
             </Link>
+            <Link to="/user/auth">
+              <Button variant="default" className="text-xs sm:text-sm px-2 sm:px-4 bg-purple-600 hover:bg-purple-700">Sign In</Button>
+            </Link>
             <Link to="/login/subadmin">
               <Button variant="outline" className="text-xs sm:text-sm px-2 sm:px-4">Sub Admin</Button>
             </Link>
             <Link to="/login/superadmin">
-              <Button className="text-xs sm:text-sm px-2 sm:px-4">Super Admin</Button>
+              <Button variant="outline" className="text-xs sm:text-sm px-2 sm:px-4">Super Admin</Button>
             </Link>
           </nav>
         </div>

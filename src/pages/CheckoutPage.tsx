@@ -6,18 +6,21 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/use-toast';
-import { getEvents } from '@/data/mockData';
+import { useAuth } from '@/contexts/AuthContext';
+import { getEvents, addTicket, updateEvent, updateUser, getUsers } from '@/data/mockData';
 
 export default function CheckoutPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { isAuthenticated, role, userId } = useAuth();
   const event = getEvents().find(e => e.id === id);
 
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
+    quantity: 1,
   });
 
   const [isProcessing, setIsProcessing] = useState(false);
@@ -39,6 +42,17 @@ export default function CheckoutPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    // Check if user is logged in
+    if (!isAuthenticated || role !== 'user') {
+      toast({
+        title: 'Login Required',
+        description: 'Please login to purchase tickets',
+        variant: 'destructive',
+      });
+      navigate('/user/auth');
+      return;
+    }
+
     if (!formData.name || !formData.email || !formData.phone) {
       toast({
         title: 'Missing Information',
@@ -48,21 +62,60 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (formData.quantity < 1 || formData.quantity > (event.totalTickets - event.soldTickets)) {
+      toast({
+        title: 'Invalid Quantity',
+        description: `Please select between 1 and ${event.totalTickets - event.soldTickets} tickets`,
+        variant: 'destructive',
+      });
+      return;
+    }
+
     setIsProcessing(true);
 
     // Simulate payment processing
     setTimeout(() => {
+      // Create ticket
+      const newTicket = {
+        id: `ticket-${Date.now()}`,
+        eventId: event.id,
+        userId: userId || '',
+        customerName: formData.name,
+        customerEmail: formData.email,
+        customerPhone: formData.phone,
+        qrCode: `QR-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        purchaseDate: new Date().toISOString(),
+        isUsed: false,
+        quantity: formData.quantity,
+      };
+
+      addTicket(newTicket);
+
+      // Update event sold tickets
+      updateEvent(event.id, {
+        soldTickets: event.soldTickets + formData.quantity,
+      });
+
+      // Update user stats
+      const user = getUsers().find(u => u.id === userId);
+      if (user) {
+        updateUser(userId || '', {
+          totalTicketsPurchased: user.totalTicketsPurchased + formData.quantity,
+          totalSpent: user.totalSpent + (event.price * formData.quantity),
+        });
+      }
+
       setIsProcessing(false);
       setIsPurchased(true);
       
       toast({
         title: 'Purchase Successful!',
-        description: 'Check your email for your ticket with QR code',
+        description: 'Check your dashboard for your tickets with QR code',
       });
 
-      // Redirect after 3 seconds
+      // Redirect to user dashboard after 3 seconds
       setTimeout(() => {
-        navigate('/');
+        navigate('/user/dashboard');
       }, 3000);
     }, 2000);
   };
@@ -77,15 +130,15 @@ export default function CheckoutPage() {
             </div>
             <h2 className="text-2xl font-bold text-slate-900 mb-2">Purchase Complete!</h2>
             <p className="text-slate-600 mb-6">
-              Your ticket has been sent to <strong>{formData.email}</strong>
+              Your {formData.quantity} ticket{formData.quantity > 1 ? 's have' : ' has'} been added to your dashboard
             </p>
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
               <p className="text-sm text-blue-900">
-                Your unique QR code ticket is ready! Present it at the venue entrance for validation.
+                Your unique QR code ticket{formData.quantity > 1 ? 's are' : ' is'} ready! Present {formData.quantity > 1 ? 'them' : 'it'} at the venue entrance for validation.
               </p>
             </div>
-            <Link to="/">
-              <Button className="w-full">Back to Home</Button>
+            <Link to="/user/dashboard">
+              <Button className="w-full">View My Tickets</Button>
             </Link>
           </CardContent>
         </Card>
@@ -166,13 +219,29 @@ export default function CheckoutPage() {
                       </div>
                     </div>
 
+                    <div className="space-y-2">
+                      <Label htmlFor="quantity">Number of Tickets</Label>
+                      <Input
+                        id="quantity"
+                        type="number"
+                        min="1"
+                        max={event.totalTickets - event.soldTickets}
+                        value={formData.quantity}
+                        onChange={(e) => setFormData({ ...formData, quantity: parseInt(e.target.value) || 1 })}
+                        required
+                      />
+                      <p className="text-xs text-slate-500">
+                        {event.totalTickets - event.soldTickets} tickets available
+                      </p>
+                    </div>
+
                     <Button 
                       type="submit" 
                       className="w-full" 
                       size="lg"
                       disabled={isProcessing}
                     >
-                      {isProcessing ? 'Processing...' : `Pay $${event.price}`}
+                      {isProcessing ? 'Processing...' : `Pay $${event.price * formData.quantity}`}
                     </Button>
                   </form>
                 </CardContent>
